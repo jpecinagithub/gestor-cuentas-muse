@@ -1,4 +1,4 @@
-const CACHE = 'gestor-cuentas-muse-v1';
+const CACHE = 'gestor-cuentas-muse-v2';
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(['.', 'index.html', 'manifest.webmanifest', 'icons/icon.svg'])).then(() => self.skipWaiting()));
 });
