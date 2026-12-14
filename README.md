@@ -28,7 +28,7 @@ Vercel y se abre desde cualquier navegador con URL propia.
    |---|---|---|
    | `LLM_API_KEY` | Sí | Tu API key del proveedor del modelo |
    | `LLM_BASE_URL` | No | Por defecto `https://api.groq.com/openai/v1`. Vale cualquier API compatible con OpenAI (OpenRouter, Z.ai, etc.) |
-   | `LLM_MODEL` | No | Por defecto `llama-3.3-70b-versatile` |
+   | `LLM_MODEL` | No | Por defecto `openai/gpt-oss-120b` |
 
 3. Despliega y usa el chat directamente, sin contraseña.
 

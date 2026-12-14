@@ -10,7 +10,7 @@ module.exports = async function handler(req, res) {
     return res.status(500).json({ error: 'Falta LLM_API_KEY en las variables de entorno de Vercel' });
   }
   const baseUrl = (process.env.LLM_BASE_URL || 'https://api.groq.com/openai/v1').replace(/\/$/, '');
-  const model = process.env.LLM_MODEL || 'llama-3.3-70b-versatile';
+  const model = process.env.LLM_MODEL || 'openai/gpt-oss-120b';
 
   const { message, state, sel } = req.body || {};
   if (!message || !state) return res.status(400).json({ error: 'Faltan message o state' });
