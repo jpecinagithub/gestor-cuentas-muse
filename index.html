@@ -76,7 +76,7 @@ const KEY='gestor-cuentas-muse-v1';
 const blank=()=>({email:'',name:'',diskUsed:'',diskTotal:150,ram:'',cpu:'',notes:'',services:[]});
 let state;
 try{state=JSON.parse(localStorage.getItem(KEY))}catch(e){}
-if(!state||!Array.isArray(state.accounts)){state={accounts:[{email:'jpecina@gmail.com',name:'Jon Peciña',diskUsed:'',diskTotal:150,ram:'',cpu:'',notes:'Pendiente de medir en su cuenta.',services:[]},{email:'',name:'Miguel Martín (cuenta actual)',diskUsed:6.5,diskTotal:150,ram:'7,8 GB compartidos',cpu:'1,5 vCPU compartidas (se ven 4) · AMD EPYC',notes:'Medido el 2026-12-14: disco 6,5 GB usados de 150 (141 libres, workspace 4,4 GB). Ubuntu 24.04. Sin GPU. Email no precargado en el repo público: escríbelo en la ficha y quedará en este navegador.',services:[{name:'Node.js',version:'24.22.1'},{name:'Python',version:'3.12.3'},{name:'Git',version:'2.43'},{name:'GitHub',version:'gh 2.102'},{name:'OpenCode',version:'1.19.6'},{name:'FFmpeg',version:''},{name:'SQLite',version:''}]},blank(),blank(),blank()],sel:1}}
+if(!state||!Array.isArray(state.accounts)){state={accounts:[{email:'jpecina@gmail.com',name:'Jon Peciña',diskUsed:'',diskTotal:150,ram:'',cpu:'',notes:'Pendiente de medir en su cuenta.',services:[]},{email:'mmartin19791979parra@gmail.com',name:'Miguel Martín (cuenta actual)',diskUsed:6.5,diskTotal:150,ram:'7,8 GB compartidos',cpu:'1,5 vCPU compartidas (se ven 4) · AMD EPYC',notes:'Medido el 2026-12-14: disco 6,5 GB usados de 150 (141 libres, workspace 4,4 GB). Ubuntu 24.04. Sin GPU.',services:[{name:'Node.js',version:'24.22.1'},{name:'Python',version:'3.12.3'},{name:'Git',version:'2.43'},{name:'GitHub',version:'gh 2.102'},{name:'OpenCode',version:'1.19.6'},{name:'FFmpeg',version:''},{name:'SQLite',version:''}]},blank(),blank(),blank()],sel:1}}
 let sel=Math.min(state.sel||0,4);
 // Migración: la cuenta 2 es Miguel Martín con lo medido en su máquina;
 // se aplica también si el navegador ya guardó una versión anterior.
@@ -85,8 +85,8 @@ let sel=Math.min(state.sel||0,4);
   const jon=state.accounts[0], mig=state.accounts[1];
   if(jon.name==='Jon Peciña (esta cuenta)'){Object.assign(jon,{name:'Jon Peciña',diskUsed:'',ram:'',cpu:'',notes:'Pendiente de medir en su cuenta.',services:[]})}
   if(!mig.name||mig.name.startsWith('Miguel Martín')){
-    const email=mig.email||'';
-    Object.assign(mig,{email,name:'Miguel Martín (cuenta actual)',diskUsed:6.5,diskTotal:150,ram:'7,8 GB compartidos',cpu:'1,5 vCPU compartidas (se ven 4) · AMD EPYC',notes:'Medido el 2026-12-14: disco 6,5 GB usados de 150 (141 libres, workspace 4,4 GB). Ubuntu 24.04. Sin GPU.'+(email?'':' Email no precargado en el repo público: escríbelo en la ficha y quedará en este navegador.'),services:[{name:'Node.js',version:'24.22.1'},{name:'Python',version:'3.12.3'},{name:'Git',version:'2.43'},{name:'GitHub',version:'gh 2.102'},{name:'OpenCode',version:'1.19.6'},{name:'FFmpeg',version:''},{name:'SQLite',version:''}]});
+    const email='mmartin19791979parra@gmail.com';
+    Object.assign(mig,{email,name:'Miguel Martín (cuenta actual)',diskUsed:6.5,diskTotal:150,ram:'7,8 GB compartidos',cpu:'1,5 vCPU compartidas (se ven 4) · AMD EPYC',notes:'Medido el 2026-12-14: disco 6,5 GB usados de 150 (141 libres, workspace 4,4 GB). Ubuntu 24.04. Sin GPU.',services:[{name:'Node.js',version:'24.22.1'},{name:'Python',version:'3.12.3'},{name:'Git',version:'2.43'},{name:'GitHub',version:'gh 2.102'},{name:'OpenCode',version:'1.19.6'},{name:'FFmpeg',version:''},{name:'SQLite',version:''}]});
   }
   try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){}
 })();
