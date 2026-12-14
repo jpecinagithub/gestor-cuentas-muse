@@ -29,10 +29,8 @@ Vercel y se abre desde cualquier navegador con URL propia.
    | `LLM_API_KEY` | Sí | Tu API key del proveedor del modelo |
    | `LLM_BASE_URL` | No | Por defecto `https://api.groq.com/openai/v1`. Vale cualquier API compatible con OpenAI (OpenRouter, Z.ai, etc.) |
    | `LLM_MODEL` | No | Por defecto `llama-3.3-70b-versatile` |
-   | `ADMIN_PASSWORD` | Recomendada | Contraseña del panel: sin ella, cualquiera con la URL podría gastar tu API key hablando con el agente |
 
-3. Despliega. La primera vez que uses el chat, el panel te pedirá la
-   contraseña si pusiste `ADMIN_PASSWORD`.
+3. Despliega y usa el chat directamente, sin contraseña.
 
 La API key nunca va en el código ni en el navegador: vive solo como variable
 de entorno en Vercel y la usa la función serverless.

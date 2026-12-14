@@ -4,10 +4,6 @@
 module.exports = async function handler(req, res) {
   if (req.method !== 'POST') return res.status(405).json({ error: 'Método no permitido' });
 
-  const adminPw = process.env.ADMIN_PASSWORD;
-  if (adminPw && req.headers['x-admin-password'] !== adminPw) {
-    return res.status(401).json({ error: 'Contraseña requerida' });
-  }
 
   const apiKey = process.env.LLM_API_KEY;
   if (!apiKey) {
