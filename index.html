@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gestor de cuentas Muse</title>
+<meta name="description" content="Panel central para gestionar cinco cuentas de Muse: recursos, servicios y mini agente ejecutivo.">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#1d6fe0">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<style>
+:root{--blue:#1d6fe0;--deep:#0b3d91;--sky:#e8f2ff;--ink:#10233f;--mut:#5b6b82;--line:#d7e5f7;--ok:#0a9d6c;--warn:#e08a00;--bad:#d64545}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);background:linear-gradient(160deg,#f4f9ff,#e8f2ff 55%,#dbeaff)}
+header{display:flex;align-items:center;gap:14px;padding:16px 22px;background:rgba(255,255,255,.85);border-bottom:1px solid var(--line);position:sticky;top:0;backdrop-filter:blur(8px);z-index:5}
+header h1{font-size:20px;margin:0}header p{margin:2px 0 0;color:var(--mut);font-size:13px}
+.mascot{width:52px;height:52px;flex:none}
+.layout{display:grid;grid-template-columns:1fr 300px;gap:18px;max-width:1240px;margin:0 auto;padding:20px}
+.card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:20px;box-shadow:0 6px 24px rgba(11,61,145,.07)}
+nav.card{padding:14px;height:fit-content;position:sticky;top:96px}
+nav h2{font-size:13px;text-transform:uppercase;letter-spacing:.08em;color:var(--mut);margin:4px 6px 12px}
+.acct{display:block;width:100%;text-align:left;border:1px solid transparent;background:var(--sky);border-radius:12px;padding:12px;margin-bottom:10px;cursor:pointer;font:inherit}
+.acct:hover{border-color:var(--blue)}.acct.sel{background:var(--blue);color:#fff}
+.acct b{display:block;font-size:14px;word-break:break-all}.acct span{font-size:12px;opacity:.8}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:16px 0}
+.stat{background:var(--sky);border-radius:12px;padding:14px}.stat small{color:var(--mut);display:block}.stat b{font-size:20px}
+.meter{height:10px;background:#cfe2fb;border-radius:99px;overflow:hidden;margin-top:8px}.meter i{display:block;height:100%;background:var(--blue);border-radius:99px;transition:width .4s}
+label{font-size:12px;color:var(--mut);display:block;margin:10px 0 4px}
+input,textarea,select{width:100%;padding:9px 11px;border:1px solid var(--line);border-radius:10px;font:inherit;background:#fff}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+button.btn{background:var(--blue);color:#fff;border:0;border-radius:10px;padding:10px 16px;font:inherit;font-weight:600;cursor:pointer}
+button.ghost{background:#fff;color:var(--blue);border:1px solid var(--blue)}
+a.btn{display:inline-block;background:var(--deep);color:#fff;text-decoration:none;border-radius:10px;padding:10px 16px;font-weight:600}
+.svc{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px}
+.chip{display:flex;align-items:center;gap:8px;background:var(--sky);border-radius:99px;padding:7px 12px 7px 8px;font-size:14px}
+.chip img{width:22px;height:22px}.chip button{border:0;background:none;cursor:pointer;color:var(--bad);font-size:15px;padding:0}
+.chat{margin-top:18px}.msgs{max-height:320px;overflow:auto;display:flex;flex-direction:column;gap:8px;margin-bottom:12px}
+.msg{padding:10px 13px;border-radius:14px;max-width:85%;white-space:pre-wrap;font-size:14px}
+.msg.me{align-self:flex-end;background:var(--blue);color:#fff}.msg.bot{align-self:flex-start;background:var(--sky)}
+.chatbar{display:flex;gap:10px}.chatbar input{flex:1}
+.hint{font-size:12px;color:var(--mut)}footer{text-align:center;color:var(--mut);font-size:12px;padding:10px 20px 30px}
+@media(max-width:820px){.layout{grid-template-columns:1fr}nav.card{order:-1;position:static}.row{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header>
+<svg class="mascot" viewBox="0 0 100 100" aria-hidden="true"><path d="M50 6c24 0 40 17 40 40 0 26-17 48-40 48S10 72 10 46C10 23 26 6 50 6z" fill="#1d6fe0"/><circle cx="36" cy="44" r="6" fill="#fff"/><circle cx="64" cy="44" r="6" fill="#fff"/><circle cx="37" cy="45" r="3" fill="#0b3d91"/><circle cx="65" cy="45" r="3" fill="#0b3d91"/><path d="M36 64q14 12 28 0" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M50 6q2-8 10-9" stroke="#0b3d91" stroke-width="5" fill="none" stroke-linecap="round"/><circle cx="62" cy="0" r="0" fill="none"/></svg>
+<div><h1>Gestor de cuentas Muse</h1><p>Panel central de tus cinco clientes: recursos, servicios y mini agente ejecutivo.</p></div>
+</header>
+
+<div class="layout">
+<main>
+<section class="card" id="ficha"></section>
+
+<section class="card chat">
+<h2 style="margin-top:0">Mini agente ejecutivo</h2>
+<p class="hint">Díctale cambios y los aplica en la ficha: «en esta máquina tenemos Godot 4.3 y Docker, el disco va por 42 GB». También responde: «¿qué tenemos instalado en cada cuenta?».</p>
+<div class="msgs" id="msgs"></div>
+<div class="chatbar"><input id="chatInput" placeholder="Escribe una orden o una pregunta…" autocomplete="off"><button class="btn" id="chatSend">Enviar</button></div>
+<p class="hint" id="chatStatus"></p>
+</section>
+</main>
+
+<nav class="card"><h2>Cuentas</h2><div id="menu"></div>
+<p class="hint">Cada cuenta se define por su email de contacto. «Abrir Muse» lleva a muse.ai: la sesión que se abra será la que tengas iniciada en ese navegador.</p>
+<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">
+<button class="btn ghost" id="exportBtn">Exportar</button>
+<button class="btn ghost" id="importBtn">Importar</button>
+<input type="file" id="importFile" accept="application/json" hidden>
+</div></nav>
+</div>
+
+<footer>Gestor de cuentas Muse · Autor: Jon Peciña · <a href="mailto:jpecina@gmail.com">jpecina@gmail.com</a> · Los datos se guardan en este navegador; exporta una copia de seguridad de vez en cuando.</footer>
+
+<script>
+const KEY='gestor-cuentas-muse-v1';
+const blank=()=>({email:'',name:'',diskUsed:'',diskTotal:150,ram:'',cpu:'',notes:'',services:[]});
+let state;
+try{state=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+if(!state||!Array.isArray(state.accounts)){state={accounts:[blank(),blank(),blank(),blank(),blank()],sel:0}}
+let sel=Math.min(state.sel||0,4);
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function save(){state.sel=sel;localStorage.setItem(KEY,JSON.stringify(state))}
+function logoSlug(name){const map={godot:'godotengine','node.js':'nodedotjs',node:'nodedotjs',postgres:'postgresql',postgresql:'postgresql',docker:'docker',python:'python',blender:'blender',mysql:'mysql',redis:'redis',nginx:'nginx',git:'git',github:'github',vercel:'vercel',react:'react',typescript:'typescript',javascript:'javascript',linux:'linux',ubuntu:'ubuntu',ffmpeg:'ffmpeg',sqlite:'sqlite',mongodb:'mongodb',java:'openjdk',php:'php',wordpress:'wordpress',n8n:'n8n',ollama:'ollama',chromium:'googlechrome',chrome:'googlechrome'};const k=name.trim().toLowerCase();return map[k]||k.replace(/[^a-z0-9]/g,'')}
+function render(){
+  $('menu').innerHTML=state.accounts.map((a,i)=>`<button class="acct ${i===sel?'sel':''}" data-i="${i}"><b>${esc(a.email||('Cuenta '+(i+1)+' — sin email'))}</b><span>${esc(a.name||'')}${a.services.length?' · '+a.services.length+' servicio(s)':''}</span></button>`).join('');
+  document.querySelectorAll('.acct').forEach(b=>b.onclick=()=>{sel=+b.dataset.i;save();render()});
+  const a=state.accounts[sel];
+  const pct=a.diskUsed!==''&&a.diskTotal?Math.min(100,Math.round(100*a.diskUsed/a.diskTotal)):0;
+  $('ficha').innerHTML=`
+  <h2 style="margin:0 0 4px">${esc(a.email||('Cuenta '+(sel+1)))}</h2>
+  <p class="hint" style="margin:0">${esc(a.name||'Sin nombre de cliente todavía')}</p>
+  <div class="grid">
+    <div class="stat"><small>Disco</small><b>${a.diskUsed===''? '—':esc(a.diskUsed)+' GB'}</b> <span>de ${esc(a.diskTotal)} GB</span>
+      <div class="meter"><i style="width:${pct}%"></i></div><small>${a.diskUsed===''? 'Sin medir':pct+'% usado · '+(a.diskTotal-a.diskUsed)+' GB libres'}</small></div>
+    <div class="stat"><small>Memoria RAM</small><b>${esc(a.ram||'—')}</b></div>
+    <div class="stat"><small>Procesador</small><b style="font-size:16px">${esc(a.cpu||'—')}</b></div>
+    <div class="stat"><small>Servicios</small><b>${a.services.length}</b></div>
+  </div>
+  <h3>Servicios instalados</h3>
+  <div class="svc">${a.services.map((s,j)=>`<span class="chip"><img src="https://cdn.simpleicons.org/${logoSlug(s.name)}" alt="" onerror="this.style.display='none'">${esc(s.name)}${s.version?' '+esc(s.version):''}<button data-del="${j}" title="Quitar">×</button></span>`).join('')||'<span class="hint">Ninguno registrado todavía.</span>'}</div>
+  <div class="row"><div><label>Añadir servicio (nombre)</label><input id="svcName" placeholder="Godot"></div>
+  <div><label>Versión (opcional)</label><input id="svcVer" placeholder="4.3"></div></div>
+  <p><button class="btn" id="svcAdd">Añadir servicio</button>
+  <a class="btn" href="https://muse.ai" target="_blank" rel="noopener">Abrir Muse</a></p>
+  <h3>Datos de la cuenta</h3>
+  <div class="row"><div><label>Email de contacto</label><input id="f_email" value="${esc(a.email)}" placeholder="cliente@empresa.com"></div>
+  <div><label>Nombre del cliente</label><input id="f_name" value="${esc(a.name)}"></div></div>
+  <div class="row"><div><label>Disco usado (GB)</label><input id="f_diskUsed" type="number" min="0" step="0.1" value="${esc(a.diskUsed)}"></div>
+  <div><label>Disco total (GB)</label><input id="f_diskTotal" type="number" min="1" value="${esc(a.diskTotal)}"></div></div>
+  <div class="row"><div><label>RAM</label><input id="f_ram" value="${esc(a.ram)}" placeholder="16 GB"></div>
+  <div><label>Procesador</label><input id="f_cpu" value="${esc(a.cpu)}" placeholder="1,5 vCPU compartidas"></div></div>
+  <label>Notas</label><textarea id="f_notes" rows="3">${esc(a.notes)}</textarea>
+  <p><button class="btn" id="saveBtn">Guardar ficha</button></p>`;
+  $('saveBtn').onclick=()=>{Object.assign(a,{email:$('f_email').value.trim(),name:$('f_name').value.trim(),diskUsed:$('f_diskUsed').value,diskTotal:+$('f_diskTotal').value||150,ram:$('f_ram').value.trim(),cpu:$('f_cpu').value.trim(),notes:$('f_notes').value});save();render();bot('Ficha guardada.')};
+  $('svcAdd').onclick=()=>{const n=$('svcName').value.trim();if(!n)return;a.services.push({name:n,version:$('svcVer').value.trim()});save();render()};
+  document.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{a.services.splice(+b.dataset.del,1);save();render()});
+}
+function msg(text,who){const d=document.createElement('div');d.className='msg '+who;d.textContent=text;$('msgs').appendChild(d);$('msgs').scrollTop=1e9}
+const bot=t=>msg(t,'bot');
+function applyActions(actions){
+  for(const ac of actions||[]){
+    const i=(typeof ac.account==='number'&&ac.account>=0&&ac.account<5)?ac.account:sel;
+    const a=state.accounts[i];
+    if(ac.type==='set'&&['email','name','diskUsed','diskTotal','ram','cpu','notes'].includes(ac.field))a[ac.field]=ac.value;
+    if(ac.type==='add_service'&&ac.name&&!a.services.some(s=>s.name.toLowerCase()===String(ac.name).toLowerCase()))a.services.push({name:String(ac.name),version:ac.version?String(ac.version):''});
+    if(ac.type==='remove_service')a.services=a.services.filter(s=>s.name.toLowerCase()!==String(ac.name||'').toLowerCase());
+    if(ac.type==='select'&&i>=0)sel=i;
+  }
+  save();render();
+}
+async function send(){
+  const text=$('chatInput').value.trim();if(!text)return;
+  $('chatInput').value='';msg(text,'me');$('chatStatus').textContent='Pensando…';
+  try{
+    const headers={'Content-Type':'application/json'};
+    const pw=sessionStorage.getItem('gcm-pw');if(pw)headers['x-admin-password']=pw;
+    const r=await fetch('/api/chat',{method:'POST',headers,body:JSON.stringify({message:text,state,sel})});
+    const data=await r.json().catch(()=>({}));
+    if(r.status===401){const p=prompt('Contraseña del panel (ADMIN_PASSWORD):');if(p){sessionStorage.setItem('gcm-pw',p);$('chatStatus').textContent='Contraseña guardada en esta sesión. Reenvía el mensaje.'}else $('chatStatus').textContent='Sin contraseña no puedo usar el agente.';return}
+    if(!r.ok)throw new Error(data.error||('HTTP '+r.status));
+    applyActions(data.actions);bot(data.reply||'Hecho.');$('chatStatus').textContent='';
+  }catch(e){$('chatStatus').textContent='';bot('No he podido contactar con el agente: '+e.message+'. Revisa que LLM_API_KEY esté puesta en Vercel (ver README). La ficha sigue editable a mano.')}
+}
+$('chatSend').onclick=send;
+$('chatInput').addEventListener('keydown',e=>{if(e.key==='Enter')send()});
+$('exportBtn').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(state,null,2)],{type:'application/json'}));a.download='gestor-cuentas-muse.json';a.click()};
+$('importBtn').onclick=()=>$('importFile').click();
+$('importFile').onchange=e=>{const f=e.target.files[0];if(!f)return;f.text().then(t=>{const s=JSON.parse(t);if(Array.isArray(s.accounts)){state=s;while(state.accounts.length<5)state.accounts.push(blank());sel=0;save();render();bot('Datos importados.')}}).catch(()=>bot('Ese archivo no es una copia válida.'))};
+render();
+bot('Hola, Jon. Registro las cinco cuentas y aplico lo que me dictes en cada ficha. Empieza por el email de la primera cuenta o dime qué corre en cada máquina.');
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script>
+<script defer src="/_vercel/insights/script.js"></script>
+</body>
+</html>
