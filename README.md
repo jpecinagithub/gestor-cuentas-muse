@@ -16,6 +16,12 @@ Vercel y se abre desde cualquier navegador con URL propia.
   que esté iniciada en ese navegador: ninguna web puede entrar en Muse como
   otro usuario ni incrustar un artifact ajeno. La ejecución real en cada
   máquina se sigue pidiendo a cada Muse en su propio chat.
+- **Calendario de consumo** en el lateral: cada cuenta guarda la foto diaria
+  de su % semanal usado (`usageHistory`, fecha → porcentaje, registrada en el
+  chequeo de las 9:00 de cada Muse); el calendario suma las cinco cuentas por
+  día, en grande lo gastado desde el chequeo anterior y debajo el acumulado
+  semanal sumado (máximo 500 %). Pulsar un día muestra el desglose y permite
+  corregir a mano.
 - Los datos se guardan en el navegador (localStorage). Usa **Exportar /
   Importar** para copia de seguridad o para llevarlos a otro navegador.
 

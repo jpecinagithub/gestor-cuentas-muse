@@ -27,6 +27,7 @@ Acciones permitidas:
 - {"type":"set","account":N,"field":"email|tag|icon|diskUsed|diskTotal|ram|cpu|notes","value":...}
 - {"type":"add_service","account":N,"name":"Godot","version":"4.3"}
 - {"type":"remove_service","account":N,"name":"Godot"}
+- {"type":"set_usage","account":N,"date":"2026-12-15","value":25}  (foto diaria del % semanal usado, para el calendario de consumo)
 - {"type":"select","account":N}
 
 Reglas:
