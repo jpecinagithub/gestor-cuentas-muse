@@ -24,7 +24,7 @@ Responde SIEMPRE con un único objeto JSON válido, sin markdown, con esta forma
 {"reply":"respuesta breve en español","actions":[...]}
 
 Acciones permitidas:
-- {"type":"set","account":N,"field":"email|name|diskUsed|diskTotal|ram|cpu|notes","value":...}
+- {"type":"set","account":N,"field":"email|tag|icon|diskUsed|diskTotal|ram|cpu|notes","value":...}
 - {"type":"add_service","account":N,"name":"Godot","version":"4.3"}
 - {"type":"remove_service","account":N,"name":"Godot"}
 - {"type":"select","account":N}
@@ -34,6 +34,7 @@ Reglas:
 - Si pregunta, responde con los datos del estado y actions vacío.
 - No inventes datos que no estén en el estado ni en el mensaje.
 - diskUsed y diskTotal son números (GB). ram y cpu son textos (p. ej. "16 GB").
+- tag es la etiqueta-título de la cuenta: a qué se dedica cada cuenta. icon es el nombre de un logo de Simple Icons (p. ej. "googlechrome") o la URL de una imagen pequeña.
 - En reply confirma en una frase qué has aplicado.`;
 
   try {

@@ -1,7 +1,8 @@
 # Gestor de cuentas Muse
 
-Panel central para gestionar cinco cuentas de Muse de clientes: menú de cuentas
-definidas por su email de contacto, ficha por cuenta con recursos (disco sobre
+Panel central para gestionar cinco cuentas de Muse: menú de cuentas tituladas
+por su etiqueta (a qué se dedica cada una) con su email de contacto debajo y un
+icono por cuenta, ficha por cuenta con recursos (disco sobre
 150 GB, RAM, procesador) y servicios instalados con logotipo, y un mini agente
 ejecutivo al que dictar cambios para que los aplique en la ficha.
 

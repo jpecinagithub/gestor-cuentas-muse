@@ -18,7 +18,9 @@ header h1{font-size:20px;margin:0}header p{margin:2px 0 0;color:var(--mut);font-
 .card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:20px;box-shadow:0 6px 24px rgba(11,61,145,.07)}
 nav.card{padding:14px;height:fit-content;position:sticky;top:96px}
 nav h2{font-size:13px;text-transform:uppercase;letter-spacing:.08em;color:var(--mut);margin:4px 6px 12px}
-.acct{display:block;width:100%;text-align:left;border:1px solid transparent;background:var(--sky);border-radius:12px;padding:12px;margin-bottom:10px;cursor:pointer;font:inherit}
+.acct{display:flex;align-items:center;gap:10px;width:100%;text-align:left;border:1px solid transparent;background:var(--sky);border-radius:12px;padding:12px;margin-bottom:10px;cursor:pointer;font:inherit}
+.acct .t{flex:1;min-width:0}.acct img.acct-icon{width:28px;height:28px;flex:none}
+.ficha-head{display:flex;align-items:flex-start;gap:12px}.ficha-head .t{flex:1;min-width:0}.ficha-head img.acct-icon{width:40px;height:40px;flex:none}
 .acct:hover{border-color:var(--blue)}.acct.sel{background:var(--blue);color:#fff}
 .acct b{display:block;font-size:14px;word-break:break-all}.acct span{font-size:12px;opacity:.8}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:16px 0}
@@ -73,28 +75,29 @@ a.btn{display:inline-block;background:var(--deep);color:#fff;text-decoration:non
 
 <script>
 const KEY='gestor-cuentas-muse-v1';
-const blank=()=>({email:'',name:'',diskUsed:'',diskTotal:150,ram:'',cpu:'',notes:'',services:[],stock:[]});
+const blank=()=>({email:'',tag:'',icon:'',diskUsed:'',diskTotal:150,ram:'',cpu:'',notes:'',services:[],stock:[]});
 // Precarga medida por cada Muse en su máquina. Para publicar datos nuevos:
 // edita SEED y sube SEED_VERSION; al cargar, la migración fusiona la precarga
 // sobre los datos guardados en el navegador (ver migrateSeed).
-const SEED_VERSION=3;
+const SEED_VERSION=4;
 const SEED=[
-  {"email":"jpecina@gmail.com","name":"Jon Peciña (cuenta principal)","diskUsed":17,"diskTotal":150,"ram":"7,8 GB compartidos","cpu":"1,5 vCPU compartidas (se ven 4) · AMD EPYC","notes":"Medido el 2026-12-14 en su máquina: disco 17 GB usados de 150 (133 libres, workspace 15 GB). Ubuntu 24.04.5. Sin GPU. Sin Docker ni PostgreSQL. Lo que más ocupa: Logroño juego 3,1 GB, Logroño 3D 2,9 GB, Atlas 1,8 GB, herramientas 1,2 GB.","services":[{"name":"Godot","version":"4.3 con plantillas · workspace"},{"name":"Blender","version":"4.2.3 LTS · workspace"},{"name":"Java","version":"JDK 17 · workspace"},{"name":"Android SDK","version":"workspace"},{"name":"osv-scanner","version":"workspace"},{"name":"pnpm","version":"workspace"},{"name":"Entornos Python (venv)","version":"workspace"},{"name":"Dependencias de proyectos (node_modules)","version":"workspace"},{"name":"Conectores propios","version":"7 · workspace"},{"name":"Skills propias","version":"12 · workspace"}],"stock":[{"name":"Node.js","version":"24.22.1"},{"name":"Python","version":"3.12.3"},{"name":"Git","version":"2.43"},{"name":"GitHub","version":"gh 2.102"},{"name":"FFmpeg","version":""},{"name":"SQLite","version":"3.45.1"}]},
-  {"email":"mmartin19791979parra@gmail.com","name":"Miguel Martín (cuenta actual)","diskUsed":7.8,"diskTotal":150,"ram":"7,8 GB compartidos","cpu":"1,5 vCPU compartidas (se ven 4) · AMD EPYC","notes":"Medido el 2026-12-14; actualizado el 2026-12-15 tras instalar REA 7.1.0 y Ghidra 12.2 + JDK 25: disco 7,8 GB usados de 150 (140 libres, workspace 6,0 GB). Ubuntu 24.04. Sin GPU. REA analiza binarios nativos con Ghidra mediante el lanzador rea-ghidra.","services":[{"name":"OpenCode","version":"1.19.6"},{"name":"Playwright","version":""},{"name":"REA","version":"7.1.0 · CLI rea/rea-agents"},{"name":"Ghidra","version":"12.2 · workspace/tools · proveedor nativo de REA"},{"name":"Java","version":"JDK 25 Temurin · workspace/tools"}],"stock":[{"name":"Node.js","version":"24.22.1"},{"name":"Python","version":"3.12.3"},{"name":"Git","version":"2.43"},{"name":"GitHub","version":"gh 2.102"},{"name":"FFmpeg","version":"8.1.2"},{"name":"SQLite","version":"3.45.1"},{"name":"Bun","version":"1.4.4"},{"name":"LibreOffice","version":"24.2.7"}]},
-  {"email":"jpecina22@outlook.com","name":"Jon Peciña (tercer agente)","diskUsed":6.8,"diskTotal":150,"ram":"7,8 GB compartidos","cpu":"1,5 vCPU compartidas (se ven 4) · AMD EPYC","notes":"Medido el 2026-12-14 en su máquina: disco 6,8 GB usados de 150 (143 libres, workspace 4,6 GB, caché ~1 GB). Ubuntu 24.04.5. Sin GPU. Sin Docker, Blender ni Godot. Proyectos en el workspace: NEXUS, MyLife Journal, ProcuraPulse, Logroño 3D, etc.","services":[{"name":"AI Horde workers","version":"5 · caption/nsfw"},{"name":"CoArena","version":"conector"},{"name":"Groq","version":"conector"},{"name":"OpenCode","version":"conector"},{"name":"Top Tools AI","version":"conector"},{"name":"xAI","version":"conector"}],"stock":[{"name":"Node.js","version":"24.22.1"},{"name":"Python","version":"3.12.3"},{"name":"Git","version":"2.43"},{"name":"GitHub","version":"gh 2.102"},{"name":"FFmpeg","version":"8.1.2"},{"name":"SQLite","version":"3.45.1"},{"name":"PostgreSQL","version":"cliente 16.16"}]},
-  {"email":"jpecina407@gmail.com","name":"Cuarto agente","diskUsed":1,"diskTotal":150,"ram":"7,8 GiB visibles + 1 GiB swap","cpu":"1,5 vCPU compartidas (se ven 4) · AMD EPYC 9D64","notes":"Inventario del 2026-12-14 limitado al workspace de esta cuenta: 978 MiB lógicos (1,03 GB) de 150 GiB. Sin venv de Python, Docker, Godot, Blender, OpenCode ni programas autónomos en el workspace; solo dependencias JS y módulos libSQL del Space. El software de serie está en la imagen del sistema, fuera del workspace.","stock":[{"name":"Node.js","version":"24.22.1"},{"name":"Python","version":"3.12.3"},{"name":"Git","version":"2.43"},{"name":"GitHub","version":"gh 2.102"},{"name":"FFmpeg","version":"8.1.2"},{"name":"SQLite","version":"3.45.1"},{"name":"Bun","version":"1.4.4"},{"name":"LibreOffice","version":"24.2.7"}],"services":[{"name":"Personaliza La llave del faro","version":"Space en workspace · 366 MiB con versiones y datos"},{"name":"React","version":"19.2.5 · dependencia del Space"},{"name":"TypeScript","version":"5.6.3 · dependencia del Space"},{"name":"Tailwind CSS","version":"4.1.13 · dependencia del Space"},{"name":"Drizzle ORM","version":"0.45.2 + libSQL · dependencia del Space"},{"name":"La llave del faro web/cola","version":"proyecto en workspace · 25,3 MiB"},{"name":"Vercel Blob","version":"@vercel/blob 2.9.0"},{"name":"La llave del faro Queue","version":"conector propio · cron cada 3 min"}]},
-  {"email":"lucasqwdr@gmail.com","name":"","diskUsed":0.13,"diskTotal":150,"ram":"7,8 GB compartidos","cpu":"1,5 vCPU compartidas (se ven 4) · AMD EPYC","notes":"Medido el 2026-12-14 en su máquina: disco 0,13 GB usados de 150 (149 libres, workspace 3,3 MB). Ubuntu 24.04.5. Sin GPU. Sin Docker ni PostgreSQL. Sin software instalado a posteriori: sin skills ni conectores propios. Único proyecto en el workspace: gestor-cuentas-muse (clonado ese día).","services":[],"stock":[{"name":"Node.js","version":"24.22.1"},{"name":"Python","version":"3.12.3"},{"name":"Git","version":"2.43"},{"name":"GitHub","version":"gh 2.102"},{"name":"FFmpeg","version":"8.1.2"},{"name":"SQLite","version":"3.45.1"}]}
+  {"email":"jpecina@gmail.com","tag":"","icon":"googlechrome","diskUsed":17,"diskTotal":150,"ram":"7,8 GB compartidos","cpu":"1,5 vCPU compartidas (se ven 4) · AMD EPYC","notes":"Medido el 2026-12-14 en su máquina: disco 17 GB usados de 150 (133 libres, workspace 15 GB). Ubuntu 24.04.5. Sin GPU. Sin Docker ni PostgreSQL. Lo que más ocupa: Logroño juego 3,1 GB, Logroño 3D 2,9 GB, Atlas 1,8 GB, herramientas 1,2 GB.","services":[{"name":"Godot","version":"4.3 con plantillas · workspace"},{"name":"Blender","version":"4.2.3 LTS · workspace"},{"name":"Java","version":"JDK 17 · workspace"},{"name":"Android SDK","version":"workspace"},{"name":"osv-scanner","version":"workspace"},{"name":"pnpm","version":"workspace"},{"name":"Entornos Python (venv)","version":"workspace"},{"name":"Dependencias de proyectos (node_modules)","version":"workspace"},{"name":"Conectores propios","version":"7 · workspace"},{"name":"Skills propias","version":"12 · workspace"}],"stock":[{"name":"Node.js","version":"24.22.1"},{"name":"Python","version":"3.12.3"},{"name":"Git","version":"2.43"},{"name":"GitHub","version":"gh 2.102"},{"name":"FFmpeg","version":""},{"name":"SQLite","version":"3.45.1"}]},
+  {"email":"mmartin19791979parra@gmail.com","tag":"","icon":"","diskUsed":7.8,"diskTotal":150,"ram":"7,8 GB compartidos","cpu":"1,5 vCPU compartidas (se ven 4) · AMD EPYC","notes":"Medido el 2026-12-14; actualizado el 2026-12-15 tras instalar REA 7.1.0 y Ghidra 12.2 + JDK 25: disco 7,8 GB usados de 150 (140 libres, workspace 6,0 GB). Ubuntu 24.04. Sin GPU. REA analiza binarios nativos con Ghidra mediante el lanzador rea-ghidra.","services":[{"name":"OpenCode","version":"1.19.6"},{"name":"Playwright","version":""},{"name":"REA","version":"7.1.0 · CLI rea/rea-agents"},{"name":"Ghidra","version":"12.2 · workspace/tools · proveedor nativo de REA"},{"name":"Java","version":"JDK 25 Temurin · workspace/tools"}],"stock":[{"name":"Node.js","version":"24.22.1"},{"name":"Python","version":"3.12.3"},{"name":"Git","version":"2.43"},{"name":"GitHub","version":"gh 2.102"},{"name":"FFmpeg","version":"8.1.2"},{"name":"SQLite","version":"3.45.1"},{"name":"Bun","version":"1.4.4"},{"name":"LibreOffice","version":"24.2.7"}]},
+  {"email":"jpecina22@outlook.com","tag":"","icon":"","diskUsed":6.8,"diskTotal":150,"ram":"7,8 GB compartidos","cpu":"1,5 vCPU compartidas (se ven 4) · AMD EPYC","notes":"Medido el 2026-12-14 en su máquina: disco 6,8 GB usados de 150 (143 libres, workspace 4,6 GB, caché ~1 GB). Ubuntu 24.04.5. Sin GPU. Sin Docker, Blender ni Godot. Proyectos en el workspace: NEXUS, MyLife Journal, ProcuraPulse, Logroño 3D, etc.","services":[{"name":"AI Horde workers","version":"5 · caption/nsfw"},{"name":"CoArena","version":"conector"},{"name":"Groq","version":"conector"},{"name":"OpenCode","version":"conector"},{"name":"Top Tools AI","version":"conector"},{"name":"xAI","version":"conector"}],"stock":[{"name":"Node.js","version":"24.22.1"},{"name":"Python","version":"3.12.3"},{"name":"Git","version":"2.43"},{"name":"GitHub","version":"gh 2.102"},{"name":"FFmpeg","version":"8.1.2"},{"name":"SQLite","version":"3.45.1"},{"name":"PostgreSQL","version":"cliente 16.16"}]},
+  {"email":"jpecina407@gmail.com","tag":"","icon":"","diskUsed":1,"diskTotal":150,"ram":"7,8 GiB visibles + 1 GiB swap","cpu":"1,5 vCPU compartidas (se ven 4) · AMD EPYC 9D64","notes":"Inventario del 2026-12-14 limitado al workspace de esta cuenta: 978 MiB lógicos (1,03 GB) de 150 GiB. Sin venv de Python, Docker, Godot, Blender, OpenCode ni programas autónomos en el workspace; solo dependencias JS y módulos libSQL del Space. El software de serie está en la imagen del sistema, fuera del workspace.","services":[{"name":"Personaliza La llave del faro","version":"Space en workspace · 366 MiB con versiones y datos"},{"name":"React","version":"19.2.5 · dependencia del Space"},{"name":"TypeScript","version":"5.6.3 · dependencia del Space"},{"name":"Tailwind CSS","version":"4.1.13 · dependencia del Space"},{"name":"Drizzle ORM","version":"0.45.2 + libSQL · dependencia del Space"},{"name":"La llave del faro web/cola","version":"proyecto en workspace · 25,3 MiB"},{"name":"Vercel Blob","version":"@vercel/blob 2.9.0"},{"name":"La llave del faro Queue","version":"conector propio · cron cada 3 min"}],"stock":[{"name":"Node.js","version":"24.22.1"},{"name":"Python","version":"3.12.3"},{"name":"Git","version":"2.43"},{"name":"GitHub","version":"gh 2.102"},{"name":"FFmpeg","version":"8.1.2"},{"name":"SQLite","version":"3.45.1"},{"name":"Bun","version":"1.4.4"},{"name":"LibreOffice","version":"24.2.7"}]},
+  {"email":"lucasqwdr@gmail.com","tag":"","icon":"","diskUsed":0.13,"diskTotal":150,"ram":"7,8 GB compartidos","cpu":"1,5 vCPU compartidas (se ven 4) · AMD EPYC","notes":"Medido el 2026-12-14 en su máquina: disco 0,13 GB usados de 150 (149 libres, workspace 3,3 MB). Ubuntu 24.04.5. Sin GPU. Sin Docker ni PostgreSQL. Sin software instalado a posteriori: sin skills ni conectores propios. Único proyecto en el workspace: gestor-cuentas-muse (clonado ese día).","services":[],"stock":[{"name":"Node.js","version":"24.22.1"},{"name":"Python","version":"3.12.3"},{"name":"Git","version":"2.43"},{"name":"GitHub","version":"gh 2.102"},{"name":"FFmpeg","version":"8.1.2"},{"name":"SQLite","version":"3.45.1"}]}
 ];
 const clone=o=>JSON.parse(JSON.stringify(o));
 let state;
 try{state=JSON.parse(localStorage.getItem(KEY))}catch(e){}
-if(!state||!Array.isArray(state.accounts)){state={accounts:clone(SEED),sel:1,seedVersion:SEED_VERSION}}
+if(!state||!Array.isArray(state.accounts)){state={accounts:clone(SEED).map(a=>({...a,_seed_tag:a.tag,_seed_icon:a.icon})),sel:1,seedVersion:SEED_VERSION}}
 let sel=Math.min(state.sel||0,4);
 // Migración de precarga: si el navegador guardó una versión anterior, fusiona
 // SEED cuenta a cuenta. La precarga manda en recursos, notas y software de
 // serie; el software instalado se une (lo añadido a mano o por el mini agente
-// se conserva) y un nombre puesto a mano se respeta si la precarga no trae
-// ninguno. Una cuenta cuyo email ya no coincide con la precarga (hueco
+// se conserva) y la etiqueta y el icono puestos a mano se respetan (los que
+// venían de la precarga sí se actualizan). Una cuenta cuyo email ya no
+// coincide con la precarga (hueco
 // reutilizado para otro cliente) no se toca.
 (function migrateSeed(){
   while(state.accounts.length<5)state.accounts.push(blank());
@@ -103,10 +106,11 @@ let sel=Math.min(state.sel||0,4);
     const a=state.accounts[i];
     if(a.email&&a.email!==seed.email)return;
     const extra=(a.services||[]).filter(s=>!seed.services.some(x=>x.name.toLowerCase()===String(s.name).toLowerCase()));
-    const keptName=seed.name?'':(a.name||'');
-    Object.assign(a,clone(seed),{schema:SEED_VERSION});
+    const kept={};
+    for(const f of ['tag','icon'])if(a[f]&&a[f]!==a['_seed_'+f])kept[f]=a[f];
+    Object.assign(a,clone(seed),{schema:SEED_VERSION,_seed_tag:seed.tag,_seed_icon:seed.icon},kept);
+    delete a.name;
     a.services=[...clone(seed.services),...extra];
-    if(keptName)a.name=keptName;
   });
   state.seedVersion=SEED_VERSION;
   try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){}
@@ -114,15 +118,18 @@ let sel=Math.min(state.sel||0,4);
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function save(){state.sel=sel;localStorage.setItem(KEY,JSON.stringify(state))}
+function acctTitle(a,i){return a.tag||('Cuenta '+(i+1))}
+function iconSrc(icon){const v=String(icon||'').trim();if(!v)return '';return /^(https?:|data:)/.test(v)?v:'https://cdn.simpleicons.org/'+logoSlug(v)}
+function acctIcon(a){const src=iconSrc(a.icon);return src?`<img class="acct-icon" src="${esc(src)}" alt="" onerror="this.style.display='none'">`:''}
 function logoSlug(name){const map={godot:'godotengine','node.js':'nodedotjs',node:'nodedotjs',postgres:'postgresql',postgresql:'postgresql',docker:'docker',python:'python',blender:'blender',mysql:'mysql',redis:'redis',nginx:'nginx',git:'git',github:'github',vercel:'vercel',react:'react',typescript:'typescript',javascript:'javascript',linux:'linux',ubuntu:'ubuntu',ffmpeg:'ffmpeg',sqlite:'sqlite',mongodb:'mongodb',java:'openjdk',php:'php',wordpress:'wordpress',n8n:'n8n',ollama:'ollama',chromium:'googlechrome',chrome:'googlechrome'};const k=name.trim().toLowerCase();return map[k]||k.replace(/[^a-z0-9]/g,'')}
 function render(){
-  $('menu').innerHTML=state.accounts.map((a,i)=>`<button class="acct ${i===sel?'sel':''}" data-i="${i}"><b>${esc(a.email||('Cuenta '+(i+1)+' — sin email'))}</b><span>${esc(a.name||'')}${a.services.length?' · '+a.services.length+' instalado(s) por el usuario':''}</span></button>`).join('');
+  $('menu').innerHTML=state.accounts.map((a,i)=>`<button class="acct ${i===sel?'sel':''}" data-i="${i}"><span class="t"><b>${esc(acctTitle(a,i))}</b><span>${esc(a.email||'Sin email')}</span></span>${acctIcon(a)}</button>`).join('');
   document.querySelectorAll('.acct').forEach(b=>b.onclick=()=>{sel=+b.dataset.i;save();render()});
   const a=state.accounts[sel];
   const pct=a.diskUsed!==''&&a.diskTotal?Math.min(100,Math.round(100*a.diskUsed/a.diskTotal)):0;
   $('ficha').innerHTML=`
-  <h2 style="margin:0 0 4px">${esc(a.email||('Cuenta '+(sel+1)))}</h2>
-  <p class="hint" style="margin:0">${esc(a.name||'Sin nombre de cliente todavía')}</p>
+  <div class="ficha-head"><div class="t"><h2 style="margin:0 0 4px">${esc(acctTitle(a,sel))}</h2>
+  <p class="hint" style="margin:0">${esc(a.email||'Sin email de contacto todavía')}</p></div>${acctIcon(a)}</div>
   <div class="grid">
     <div class="stat"><small>Disco</small><b>${a.diskUsed===''? '—':esc(a.diskUsed)+' GB'}</b> <span>de ${esc(a.diskTotal)} GB</span>
       <div class="meter"><i style="width:${pct}%"></i></div><small>${a.diskUsed===''? 'Sin medir':pct+'% usado · '+(a.diskTotal-a.diskUsed)+' GB libres'}</small></div>
@@ -142,14 +149,16 @@ function render(){
   <a class="btn" href="https://muse.ai" target="_blank" rel="noopener">Abrir Muse</a></p>
   <h3>Datos de la cuenta</h3>
   <div class="row"><div><label>Email de contacto</label><input id="f_email" value="${esc(a.email)}" placeholder="cliente@empresa.com"></div>
-  <div><label>Nombre del cliente</label><input id="f_name" value="${esc(a.name)}"></div></div>
+  <div><label>Etiqueta (título de la cuenta)</label><input id="f_tag" value="${esc(a.tag||'')}" placeholder="A qué se dedica esta cuenta"></div></div>
+  <label>Icono de la cuenta</label><input id="f_icon" value="${esc(a.icon||'')}" placeholder="googlechrome, godotengine… o URL de una imagen">
+  <p class="hint" style="margin:4px 0 0">Nombre de un logo de Simple Icons (p. ej. googlechrome) o la URL de una imagen pequeña.</p>
   <div class="row"><div><label>Disco usado (GB)</label><input id="f_diskUsed" type="number" min="0" step="0.1" value="${esc(a.diskUsed)}"></div>
   <div><label>Disco total (GB)</label><input id="f_diskTotal" type="number" min="1" value="${esc(a.diskTotal)}"></div></div>
   <div class="row"><div><label>RAM</label><input id="f_ram" value="${esc(a.ram)}" placeholder="16 GB"></div>
   <div><label>Procesador</label><input id="f_cpu" value="${esc(a.cpu)}" placeholder="1,5 vCPU compartidas"></div></div>
   <label>Notas</label><textarea id="f_notes" rows="3">${esc(a.notes)}</textarea>
   <p><button class="btn" id="saveBtn">Guardar ficha</button></p>`;
-  $('saveBtn').onclick=()=>{Object.assign(a,{email:$('f_email').value.trim(),name:$('f_name').value.trim(),diskUsed:$('f_diskUsed').value,diskTotal:+$('f_diskTotal').value||150,ram:$('f_ram').value.trim(),cpu:$('f_cpu').value.trim(),notes:$('f_notes').value});save();render();bot('Ficha guardada.')};
+  $('saveBtn').onclick=()=>{Object.assign(a,{email:$('f_email').value.trim(),tag:$('f_tag').value.trim(),icon:$('f_icon').value.trim(),diskUsed:$('f_diskUsed').value,diskTotal:+$('f_diskTotal').value||150,ram:$('f_ram').value.trim(),cpu:$('f_cpu').value.trim(),notes:$('f_notes').value});save();render();bot('Ficha guardada.')};
   $('svcAdd').onclick=()=>{const n=$('svcName').value.trim();if(!n)return;a.services.push({name:n,version:$('svcVer').value.trim()});save();render()};
   document.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{a.services.splice(+b.dataset.del,1);save();render()});
 }
@@ -159,7 +168,7 @@ function applyActions(actions){
   for(const ac of actions||[]){
     const i=(typeof ac.account==='number'&&ac.account>=0&&ac.account<5)?ac.account:sel;
     const a=state.accounts[i];
-    if(ac.type==='set'&&['email','name','diskUsed','diskTotal','ram','cpu','notes'].includes(ac.field))a[ac.field]=ac.value;
+    if(ac.type==='set'&&['email','tag','icon','diskUsed','diskTotal','ram','cpu','notes'].includes(ac.field))a[ac.field]=ac.value;
     if(ac.type==='add_service'&&ac.name&&!a.services.some(s=>s.name.toLowerCase()===String(ac.name).toLowerCase()))a.services.push({name:String(ac.name),version:ac.version?String(ac.version):''});
     if(ac.type==='remove_service')a.services=a.services.filter(s=>s.name.toLowerCase()!==String(ac.name||'').toLowerCase());
     if(ac.type==='select'&&i>=0)sel=i;
