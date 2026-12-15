@@ -119,7 +119,9 @@ const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function save(){state.sel=sel;localStorage.setItem(KEY,JSON.stringify(state))}
 function acctTitle(a,i){return a.tag||('Cuenta '+(i+1))}
-function iconSrc(icon){const v=String(icon||'').trim();if(!v)return '';return /^(https?:|data:)/.test(v)?v:'https://cdn.simpleicons.org/'+logoSlug(v)}
+// Logos que Simple Icons solo da en un color: se sirve el oficial a todo color
+const COLOR_ICONS={googlechrome:'https://www.google.com/chrome/static/images/chrome-logo.svg',chrome:'https://www.google.com/chrome/static/images/chrome-logo.svg'};
+function iconSrc(icon){const v=String(icon||'').trim();if(!v)return '';if(/^(https?:|data:)/.test(v))return v;const slug=logoSlug(v);return COLOR_ICONS[slug]||'https://cdn.simpleicons.org/'+slug}
 function acctIcon(a){const src=iconSrc(a.icon);return src?`<img class="acct-icon" src="${esc(src)}" alt="" onerror="this.style.display='none'">`:''}
 function logoSlug(name){const map={godot:'godotengine','node.js':'nodedotjs',node:'nodedotjs',postgres:'postgresql',postgresql:'postgresql',docker:'docker',python:'python',blender:'blender',mysql:'mysql',redis:'redis',nginx:'nginx',git:'git',github:'github',vercel:'vercel',react:'react',typescript:'typescript',javascript:'javascript',linux:'linux',ubuntu:'ubuntu',ffmpeg:'ffmpeg',sqlite:'sqlite',mongodb:'mongodb',java:'openjdk',php:'php',wordpress:'wordpress',n8n:'n8n',ollama:'ollama',chromium:'googlechrome',chrome:'googlechrome'};const k=name.trim().toLowerCase();return map[k]||k.replace(/[^a-z0-9]/g,'')}
 function render(){
