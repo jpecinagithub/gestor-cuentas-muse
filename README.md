@@ -16,12 +16,16 @@ Vercel y se abre desde cualquier navegador con URL propia.
   que esté iniciada en ese navegador: ninguna web puede entrar en Muse como
   otro usuario ni incrustar un artifact ajeno. La ejecución real en cada
   máquina se sigue pidiendo a cada Muse en su propio chat.
-- **Calendario de consumo** en el lateral: cada cuenta guarda la foto diaria
-  de su % semanal usado (`usageHistory`, fecha → porcentaje, registrada en el
-  chequeo de las 9:00 de cada Muse); el calendario suma las cinco cuentas por
-  día, en grande lo gastado desde el chequeo anterior y debajo el acumulado
-  semanal sumado (máximo 500 %). Pulsar un día muestra el desglose y permite
-  corregir a mano.
+- **Calendario de consumo diario de tokens** en el lateral: cada cuenta guarda
+  la foto diaria de su % semanal usado (`usageHistory`, fecha → porcentaje, y
+  `usageTokensHistory`, fecha → tokens estimados, registrados en el chequeo de
+  las 7:00 de cada Muse). El calendario muestra solo lo consumido cada día:
+  cada cuenta se compara consigo misma el día anterior —da igual que cada
+  semana empiece un día distinto— y se suman las cinco, con 100 millones de
+  tokens por semana y cuenta como parámetro (1 % = 1 millón). Si una cuenta se
+  restableció entre chequeos, ese día es un mínimo marcado con «≥». Navegar
+  por meses filtra y suma el consumo del mes; pulsar un día muestra el
+  desglose por cuenta y permite corregir a mano.
 - Los datos se guardan en el navegador (localStorage). Usa **Exportar /
   Importar** para copia de seguridad o para llevarlos a otro navegador.
 
