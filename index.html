@@ -60,7 +60,7 @@ a.btn{display:inline-block;background:var(--deep);color:#fff;text-decoration:non
 .cal-detail{margin-top:12px;font-size:12px}
 .cal-summary{background:var(--sky);border-radius:10px;padding:9px 11px;line-height:1.45}
 .cal-rows{margin-top:8px}
-.cal-row{display:grid;grid-template-columns:minmax(0,1fr) 68px 54px;align-items:center;gap:8px;padding:7px 2px;border-bottom:1px solid var(--line)}
+.cal-row{display:grid;grid-template-columns:minmax(0,1fr) 62px 76px;align-items:center;gap:8px;padding:7px 2px;border-bottom:1px solid var(--line)}
 .cal-row.head{padding:2px 2px 6px;color:var(--mut);font-size:11px;font-weight:600;border-bottom:0}
 .cal-row.head span:nth-child(2),.cal-row.head span:nth-child(3){text-align:center}
 .cal-who{min-width:0}.cal-who b{display:block;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -70,6 +70,7 @@ a.btn{display:inline-block;background:var(--deep);color:#fff;text-decoration:non
 .cal-detail .pct input:focus{outline:none}.cal-detail .pct:focus-within{border-color:var(--blue);box-shadow:0 0 0 2px var(--sky)}
 .cal-gasto{text-align:center;font-weight:700}.cal-gasto.base{color:var(--mut);font-weight:500}
 .cal-save{width:100%;margin-top:10px}
+.cal-month{background:var(--sky);border-radius:10px;padding:9px 11px;margin-bottom:8px;font-size:12px;line-height:1.45}.cal-month span{display:block;color:var(--mut)}.cal-tok{display:block;font-size:10px;color:var(--mut);font-weight:500}
 @media(max-width:820px){.layout{grid-template-columns:1fr}nav.card{order:-1;position:static}.row{grid-template-columns:1fr}}
 </style>
 </head>
@@ -95,7 +96,7 @@ a.btn{display:inline-block;background:var(--deep);color:#fff;text-decoration:non
 <nav class="card"><h2>Cuentas</h2><div id="menu"></div>
 <p class="hint">Cada cuenta se define por su email de contacto. «Abrir Muse» lleva a muse.ai: la sesión que se abra será la que tengas iniciada en ese navegador.</p>
 <section class="cal"><h2 style="margin-left:0">Consumo diario · 5 cuentas</h2><div id="calendar"></div><div class="cal-detail" id="calDetail"></div>
-<p class="hint">Cada día, la suma de las cinco cuentas: en grande, lo gastado desde el chequeo anterior de las 9:00; debajo, el acumulado semanal sumado. Pulsa un día para ver el desglose y corregir a mano.</p></section>
+<p class="hint">Cada día, la suma de las cinco cuentas: en grande, los tokens estimados gastados desde el chequeo anterior; debajo, el porcentaje y el acumulado semanal. Parámetro fijado por Jon: 100 millones de tokens por semana y cuenta, así que 1 % = 1 millón. Navega por meses para filtrar y ver el total mensual. Pulsa un día para ver el desglose y corregir a mano.</p></section>
 <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">
 <button class="btn ghost" id="exportBtn">Exportar</button>
 <button class="btn ghost" id="importBtn">Importar</button>
@@ -107,16 +108,16 @@ a.btn{display:inline-block;background:var(--deep);color:#fff;text-decoration:non
 
 <script>
 const KEY='gestor-cuentas-muse-v1';
-const blank=()=>({email:'',tag:'',icon:'',usagePercent:null,usagePlan:'',usageReset:'',usageUpdated:'',usageHistory:{},diskUsed:'',diskTotal:150,ram:'',cpu:'',notes:'',services:[],stock:[]});
+const blank=()=>({email:'',tag:'',icon:'',usagePercent:null,usagePlan:'',usageReset:'',usageUpdated:'',usageHistory:{},usageTokensCycle:null,usageTokensHistory:{},diskUsed:'',diskTotal:150,ram:'',cpu:'',notes:'',services:[],stock:[]});
 // Precarga medida por cada Muse en su máquina. Para publicar datos nuevos:
 // edita SEED y sube SEED_VERSION; al cargar, la migración fusiona la precarga
 // sobre los datos guardados en el navegador (ver migrateSeed).
-const SEED_VERSION=22;
+const SEED_VERSION=23;
 const SEED=[
   {"email": "jpecina@gmail.com", "tag": "", "icon": "googlechrome", "usagePercent":100,"usagePlan":"Plan gratuito","usageReset":"el 16 dic. a las 10:03","usageUpdated":"2026-12-16 08:56 CET","usageHistory":{"2026-12-15":89,"2026-12-16":100},"diskUsed": 18.7, "diskTotal": 150, "ram": "7,8 GB compartidos", "cpu": "1,5 vCPU compartidas (se ven 4) · AMD EPYC", "notes": "Medido el 2026-12-15 en su máquina: disco 18,7 GB usados de 150 (132 libres, workspace 16,2 GB). Ubuntu 24.04.5. Sin GPU. Sin Docker. Lo que más ocupa: Logroño juego 3,1 GB, Logroño 3D 2,9 GB, Atlas 1,8 GB, Godot 1,2 GB. Novedades desde el 14-dic: servidor OpenCode en la máquina, faster-whisper con modelo small y yt-dlp para transcribir vídeos.", "services": [{"name": "Godot", "version": "4.3 con plantillas · workspace · 1,2 GB"}, {"name": "Blender", "version": "4.2.3 LTS · workspace"}, {"name": "Java", "version": "JDK 17.0.21 · workspace"}, {"name": "Android SDK", "version": "workspace", "icon": "android"}, {"name": "OpenCode", "version": "2.5.1 · servidor en la máquina · 324 MB", "icon": "opencode"}, {"name": "faster-whisper", "version": "modelo small · workspace · 464 MB", "icon": "https://github.com/SYSTRAN.png?size=64"}, {"name": "yt-dlp", "version": "workspace/pylibs", "icon": "https://github.com/yt-dlp.png?size=64"}, {"name": "osv-scanner", "version": "2.7.1 · workspace"}, {"name": "pnpm", "version": "workspace"}, {"name": "Entornos Python (venv)", "version": "5 · workspace"}, {"name": "Dependencias de proyectos (node_modules)", "version": "7 proyectos · workspace"}, {"name": "Conectores propios", "version": "7 · workspace"}, {"name": "Skills propias", "version": "12 · workspace"}], "stock": [{"name": "Node.js", "version": "24.22.1"}, {"name": "Python", "version": "3.12.3"}, {"name": "Git", "version": "2.43"}, {"name": "GitHub", "version": "gh 2.102"}, {"name": "FFmpeg", "version": "8.1.2"}, {"name": "SQLite", "version": "3.45.1"}, {"name": "Bun", "version": "1.4.4"}, {"name": "LibreOffice", "version": "24.2.7"}]},
   {"email":"mmartin19791979parra@gmail.com","tag":"","icon":"brave","usagePercent":42,"usagePlan":"Plan gratuito","usageReset":"el 21 dic. a las 20:59","usageUpdated":"2026-12-16 09:04 CET","usageHistory":{"2026-12-15":1,"2026-12-16":42},"diskUsed":7.7,"diskTotal":150,"ram":"7,8 GB compartidos","cpu":"1,5 vCPU compartidas (se ven 4) · AMD EPYC","notes":"Medido el 2026-12-15 en su máquina: disco 7,7 GB usados de 150 (140 libres, workspace 6,0 GB). Ubuntu 24.04. Sin GPU. REA analiza binarios nativos con Ghidra mediante el lanzador rea-ghidra.","services":[{"name":"OpenCode","version":"1.19.6 · ~/.local"},{"name":"REA","version":"7.1.0 · CLI rea/rea-agents · repo 494 MB","icon":"https://github.com/morluto.png?size=64"},{"name":"Ghidra","version":"12.2 · workspace/tools · 879 MB · proveedor nativo de REA","icon":"https://github.com/NationalSecurityAgency.png?size=64"},{"name":"Java","version":"JDK 25 Temurin · workspace/tools · 304 MB"},{"name":"Playwright","version":"1.63.0 · Python · ~/.local","icon":"https://playwright.dev/img/playwright-logo.svg"},{"name":"Conectores propios","version":"4 · workspace"},{"name":"Skills propias","version":"13 · workspace"},{"name":"Entornos Python (venv)","version":"2 · workspace","icon":"python"},{"name":"Dependencias de proyectos (node_modules)","version":"workspace","icon":"nodedotjs"}],"stock":[{"name":"Node.js","version":"24.22.1"},{"name":"Python","version":"3.12.3"},{"name":"Git","version":"2.43"},{"name":"GitHub","version":"gh 2.102"},{"name":"FFmpeg","version":"8.1.2"},{"name":"SQLite","version":"3.45.1"},{"name":"Bun","version":"1.4.4"},{"name":"LibreOffice","version":"24.2.7"}]},
   {"email":"jpecina22@outlook.com","tag":"","icon":"opera","usagePercent":100,"usagePlan":"Plan gratuito","usageReset":"el 18 dic. a las 16:08","usageUpdated":"2026-12-16 09:07 CET","usageHistory":{"2026-12-15":25,"2026-12-16":100},"diskUsed":6.8,"diskTotal":150,"ram":"7,8 GB compartidos + 1 GB swap","cpu":"1,5 vCPU compartidas (se ven 4) · AMD EPYC 9D25","notes":"Medido el 2026-12-15 en su máquina: disco 6,8 GB usados de 150 (143 libres, workspace 4,7 GB). Ubuntu 24.04.5. Sin GPU. Sin Docker, Blender ni Godot. Lo que más ocupa: las dependencias node_modules de los proyectos (~2,3 GB) y los workers de AI Horde (504 MB con modelos y venv). El software de serie está en la imagen del sistema, fuera del workspace.","services":[{"name":"AI Horde workers","version":"5 · caption/nsfw · 504 MB con modelos y venv","icon":"https://aihorde.net/favicon.ico"},{"name":"ONNX Runtime","version":"1.32.0 CPU · venv Python de los workers"},{"name":"React","version":"19.3.0 · dependencia de proyectos"},{"name":"Vite","version":"8.3.4 · dependencia de proyectos"},{"name":"TypeScript","version":"6.0.3 · dependencia de proyectos"},{"name":"Tailwind CSS","version":"3.4.19 · dependencia de proyectos"},{"name":"Dependencias de proyectos (node_modules)","version":"~2,3 GB en total","icon":"npm"},{"name":"CoArena","version":"conector propio"},{"name":"Groq","version":"conector propio","icon":"https://groq.com/favicon.ico"},{"name":"OpenCode","version":"conector propio"},{"name":"Top Tools AI","version":"conector propio"},{"name":"xAI","version":"conector propio","icon":"https://x.ai/favicon.ico"},{"name":"Skills propias","version":"11 · workspace"}],"stock":[{"name":"Node.js","version":"24.22.1"},{"name":"Python","version":"3.12.3"},{"name":"Git","version":"2.43"},{"name":"GitHub","version":"gh 2.102"},{"name":"FFmpeg","version":"8.1.2"},{"name":"SQLite","version":"3.45.1"},{"name":"Bun","version":"1.4.4"},{"name":"LibreOffice","version":"24.2.7"}]},
-  {"email":"jpecina407@gmail.com","tag":"","icon":"vivaldi","usagePercent":98,"usagePlan":"Plan gratuito","usageReset":"el 18 dic. a las 17:31","usageUpdated":"2026-12-16 09:10 CET","usageHistory":{"2026-12-15":94,"2026-12-16":98},"diskUsed":4.1,"diskTotal":150,"ram":"7,8 GiB visibles + 1 GiB swap","cpu":"1,5 vCPU compartidas (se ven 4) · AMD EPYC 9D64","notes":"Actualizado el 2026-12-15 tras instalar el pack esencial de vídeo: workspace 4,1 GB de 150 GB. Pack en workspace/video-studio (3,1 GB): Remotion con plantillas, entorno Python con OpenCV, PyAV, MoviePy, faster-whisper (modelo small) y rembg/u2net, herramientas portables de imagen, audio y control de calidad, fuentes de Google Fonts y biblioteca propia de LUTs, overlays y efectos de sonido. Sin Blender, Docker, Godot ni OpenCode. Antes ya estaban el Space y la cola de «La llave del faro». El software de serie está en la imagen del sistema, fuera del workspace.","services":[{"name":"Personaliza La llave del faro","version":"Space en workspace · 366 MiB con versiones y datos"},{"name":"React","version":"19.2.5 · dependencia del Space"},{"name":"TypeScript","version":"5.6.3 · dependencia del Space"},{"name":"Tailwind CSS","version":"4.1.13 · dependencia del Space"},{"name":"Drizzle ORM","version":"0.45.2 + libSQL · dependencia del Space"},{"name":"La llave del faro web/cola","version":"proyecto en workspace · 25,3 MiB"},{"name":"Vercel Blob","version":"@vercel/blob 2.9.0"},{"name":"La llave del faro Queue","version":"conector propio · cron cada 3 min"},{"name":"Video Studio","version":"pack esencial de vídeo · workspace/video-studio · 3,1 GB","icon":"https://www.remotion.dev/img/logo.svg"},{"name":"Remotion","version":"4.0.550 · plantillas · 873 MB con Chrome Headless","icon":"https://www.remotion.dev/img/logo.svg"},{"name":"OpenCV","version":"5.1.0.95 · venv Python"},{"name":"PyAV","version":"16.1.0 · venv Python","icon":"https://github.com/PyAV-Org.png?size=64"},{"name":"MoviePy","version":"2.2.1 · venv Python","icon":"https://zulko.github.io/moviepy/_static/medias/logo.png"},{"name":"faster-whisper","version":"1.2.1 · Whisper small · modelo 462 MB","icon":"https://github.com/SYSTRAN.png?size=64"},{"name":"rembg","version":"2.0.69 · u2net 176 MB"},{"name":"ONNX Runtime","version":"1.32.0 CPU · venv Python","icon":"https://onnxruntime.ai/favicon.ico"},{"name":"resvg","version":"0.51.0 · portable","icon":"https://github.com/linebender.png?size=64"},{"name":"yt-dlp","version":"2026.12.12 · portable","icon":"https://github.com/yt-dlp.png?size=64"},{"name":"ExifTool","version":"13.68 · portable","icon":"https://exiftool.org/favicon.ico"},{"name":"ImageMagick","version":"7.1.2-38 · portable","icon":"https://imagemagick.org/favicon.ico"},{"name":"MKVToolNix","version":"104.0 · portable","icon":"https://mkvtoolnix.download/favicon.ico"},{"name":"MediaInfo","version":"26.10 · portable","icon":"https://mediaarea.net/favicon.ico"},{"name":"GPAC","version":"MP4Box 26.08-DEV · portable","icon":"https://gpac.io/wp-content/files//2015/12/cropped-osmo-32x32.png"},{"name":"SoX","version":"14.4.2 · portable"},{"name":"Rubber Band","version":"3.3.0 · portable"},{"name":"Google Fonts","version":"Inter · Montserrat · Bebas Neue · Oswald · Playfair Display · Cinzel"}],"stock":[{"name":"Node.js","version":"24.22.1"},{"name":"Python","version":"3.12.3"},{"name":"Git","version":"2.43"},{"name":"GitHub","version":"gh 2.102"},{"name":"FFmpeg","version":"8.1.2"},{"name":"SQLite","version":"3.45.1"},{"name":"Bun","version":"1.4.4"},{"name":"LibreOffice","version":"24.2.7"}]},
+  {"email":"jpecina407@gmail.com","tag":"","icon":"vivaldi","usagePercent":98,"usagePlan":"Plan gratuito","usageReset":"el 18 dic. a las 17:31","usageUpdated":"2026-12-16 09:10 CET","usageHistory":{"2026-12-15":94,"2026-12-16":98},"usageTokensCycle":98000000,"usageTokensHistory":{"2026-12-15":94000000,"2026-12-16":98000000},"diskUsed":4.1,"diskTotal":150,"ram":"7,8 GiB visibles + 1 GiB swap","cpu":"1,5 vCPU compartidas (se ven 4) · AMD EPYC 9D64","notes":"Actualizado el 2026-12-15 tras instalar el pack esencial de vídeo: workspace 4,1 GB de 150 GB. Pack en workspace/video-studio (3,1 GB): Remotion con plantillas, entorno Python con OpenCV, PyAV, MoviePy, faster-whisper (modelo small) y rembg/u2net, herramientas portables de imagen, audio y control de calidad, fuentes de Google Fonts y biblioteca propia de LUTs, overlays y efectos de sonido. Sin Blender, Docker, Godot ni OpenCode. Antes ya estaban el Space y la cola de «La llave del faro». El software de serie está en la imagen del sistema, fuera del workspace.","services":[{"name":"Personaliza La llave del faro","version":"Space en workspace · 366 MiB con versiones y datos"},{"name":"React","version":"19.2.5 · dependencia del Space"},{"name":"TypeScript","version":"5.6.3 · dependencia del Space"},{"name":"Tailwind CSS","version":"4.1.13 · dependencia del Space"},{"name":"Drizzle ORM","version":"0.45.2 + libSQL · dependencia del Space"},{"name":"La llave del faro web/cola","version":"proyecto en workspace · 25,3 MiB"},{"name":"Vercel Blob","version":"@vercel/blob 2.9.0"},{"name":"La llave del faro Queue","version":"conector propio · cron cada 3 min"},{"name":"Video Studio","version":"pack esencial de vídeo · workspace/video-studio · 3,1 GB","icon":"https://www.remotion.dev/img/logo.svg"},{"name":"Remotion","version":"4.0.550 · plantillas · 873 MB con Chrome Headless","icon":"https://www.remotion.dev/img/logo.svg"},{"name":"OpenCV","version":"5.1.0.95 · venv Python"},{"name":"PyAV","version":"16.1.0 · venv Python","icon":"https://github.com/PyAV-Org.png?size=64"},{"name":"MoviePy","version":"2.2.1 · venv Python","icon":"https://zulko.github.io/moviepy/_static/medias/logo.png"},{"name":"faster-whisper","version":"1.2.1 · Whisper small · modelo 462 MB","icon":"https://github.com/SYSTRAN.png?size=64"},{"name":"rembg","version":"2.0.69 · u2net 176 MB"},{"name":"ONNX Runtime","version":"1.32.0 CPU · venv Python","icon":"https://onnxruntime.ai/favicon.ico"},{"name":"resvg","version":"0.51.0 · portable","icon":"https://github.com/linebender.png?size=64"},{"name":"yt-dlp","version":"2026.12.12 · portable","icon":"https://github.com/yt-dlp.png?size=64"},{"name":"ExifTool","version":"13.68 · portable","icon":"https://exiftool.org/favicon.ico"},{"name":"ImageMagick","version":"7.1.2-38 · portable","icon":"https://imagemagick.org/favicon.ico"},{"name":"MKVToolNix","version":"104.0 · portable","icon":"https://mkvtoolnix.download/favicon.ico"},{"name":"MediaInfo","version":"26.10 · portable","icon":"https://mediaarea.net/favicon.ico"},{"name":"GPAC","version":"MP4Box 26.08-DEV · portable","icon":"https://gpac.io/wp-content/files//2015/12/cropped-osmo-32x32.png"},{"name":"SoX","version":"14.4.2 · portable"},{"name":"Rubber Band","version":"3.3.0 · portable"},{"name":"Google Fonts","version":"Inter · Montserrat · Bebas Neue · Oswald · Playfair Display · Cinzel"}],"stock":[{"name":"Node.js","version":"24.22.1"},{"name":"Python","version":"3.12.3"},{"name":"Git","version":"2.43"},{"name":"GitHub","version":"gh 2.102"},{"name":"FFmpeg","version":"8.1.2"},{"name":"SQLite","version":"3.45.1"},{"name":"Bun","version":"1.4.4"},{"name":"LibreOffice","version":"24.2.7"}]},
   {"email":"lucasqwdr@gmail.com","tag":"","icon":"nortonneo","usagePercent":45,"usagePlan":"Plan gratuito","usageReset":"el 21 dic. a las 16:25","usageUpdated":"2026-12-16 09:13 CET","usageHistory":{"2026-12-15":0,"2026-12-16":45},"diskUsed":0.16,"diskTotal":150,"ram":"7,8 GB compartidos","cpu":"1,5 vCPU compartidas (se ven 4) · AMD EPYC","notes":"Medido el 2026-12-15 en su máquina: disco 0,16 GB usados de 150 (149 libres, workspace 9,9 MB). Ubuntu 24.04.5. Sin GPU. Sin Docker ni PostgreSQL. Sin software instalado a posteriori: sin venv, node_modules, Spaces, skills ni conectores propios. Lo que ocupa el workspace son datos del sistema (feed y tour de bienvenida) y el clon de gestor-cuentas-muse (192 KB).","services":[],"stock":[{"name":"Node.js","version":"24.22.1","icon":"nodedotjs"},{"name":"Python","version":"3.12.3","icon":"python"},{"name":"Git","version":"2.43","icon":"git"},{"name":"GitHub","version":"gh 2.102","icon":"github"},{"name":"FFmpeg","version":"8.1.2","icon":"ffmpeg"},{"name":"SQLite","version":"3.45.1","icon":"sqlite"},{"name":"Bun","version":"1.4.4","icon":"bun"},{"name":"LibreOffice","version":"24.2.7.2","icon":"libreoffice"}]}
 ];
 const clone=o=>JSON.parse(JSON.stringify(o));
@@ -141,8 +142,10 @@ let sel=Math.min(state.sel||0,4);
     const kept={};
     for(const f of ['tag','icon'])if(a[f]&&a[f]!==a['_seed_'+f])kept[f]=a[f];
     const hist={...(a.usageHistory||{}),...(seed.usageHistory||{})};
+    const tokenHist={...(a.usageTokensHistory||{}),...(seed.usageTokensHistory||{})};
     Object.assign(a,clone(seed),{schema:SEED_VERSION,_seed_tag:seed.tag,_seed_icon:seed.icon},kept);
     a.usageHistory=hist;
+    a.usageTokensHistory=tokenHist;
     delete a.name;
     a.services=[...clone(seed.services),...extra];
   });
@@ -158,6 +161,16 @@ const COLOR_ICONS={googlechrome:'https://www.google.com/chrome/static/images/chr
 function iconSrc(icon){const v=String(icon||'').trim();if(!v)return '';if(/^(https?:|data:)/.test(v))return v;const slug=logoSlug(v);return COLOR_ICONS[slug]||'https://cdn.simpleicons.org/'+slug}
 function acctIcon(a){const src=iconSrc(a.icon);return src?`<img class="acct-icon" src="${esc(src)}" alt="" onerror="this.style.display='none'">`:''}
 function logoSlug(name){const map={godot:'godotengine','node.js':'nodedotjs',node:'nodedotjs',postgres:'postgresql',postgresql:'postgresql',docker:'docker',python:'python',blender:'blender',mysql:'mysql',redis:'redis',nginx:'nginx',git:'git',github:'github',vercel:'vercel',react:'react',typescript:'typescript',javascript:'javascript',linux:'linux',ubuntu:'ubuntu',ffmpeg:'ffmpeg',sqlite:'sqlite',mongodb:'mongodb',java:'openjdk',php:'php',wordpress:'wordpress',n8n:'n8n',ollama:'ollama',chromium:'googlechrome',chrome:'googlechrome','tailwind css':'tailwindcss','drizzle orm':'drizzle','vercel blob':'vercel','google fonts':'googlefonts','onnx runtime':'onnx',opencv:'opencv',opencode:'opencode','android sdk':'android',pnpm:'pnpm',bun:'bun',libreoffice:'libreoffice'};const k=name.trim().toLowerCase();return map[k]||k.replace(/[^a-z0-9]/g,'')}
+// Parámetro fijado por Jon para estimar tokens desde el porcentaje semanal:
+// 100 millones de tokens por semana y cuenta (1 % = 1 millón). Es una
+// estimación para el histórico, no un contador exacto facilitado por Muse.
+const WEEKLY_TOKEN_ALLOWANCE=100000000;
+const tokensForPercent=pct=>pct===null||pct===undefined||!isFinite(+pct)?null:Math.round(+pct/100*WEEKLY_TOKEN_ALLOWANCE);
+const fmtTokens=n=>{
+  if(n===null||n===undefined||!isFinite(+n))return '—';
+  const m=+n/1000000;
+  return m.toLocaleString('es-ES',{maximumFractionDigits:m%1?1:0})+' M';
+};
 function usageBar(a){
   const raw=a.usagePercent;
   const has=raw!==null&&raw!==undefined&&raw!==''&&isFinite(+raw);
@@ -165,7 +178,8 @@ function usageBar(a){
   const cls=pct>=90?'bad':pct>=75?'warn':'';
   const plan=a.usagePlan||'Uso de Muse';
   const right=has?pct+'% utilizado':'Sin registrar';
-  const sub=has?[a.usageReset?'El límite semanal se restablece '+a.usageReset:'',a.usageUpdated?'Actualizado '+a.usageUpdated:''].filter(Boolean).join(' · '):'Pendiente de actualizar por su agente';
+  const tok=tokensForPercent(pct),left=WEEKLY_TOKEN_ALLOWANCE-tok;
+  const sub=has?['≈'+fmtTokens(tok)+' de '+fmtTokens(WEEKLY_TOKEN_ALLOWANCE)+' tokens esta semana · quedan ≈'+fmtTokens(left),a.usageReset?'El límite semanal se restablece '+a.usageReset:'',a.usageUpdated?'Actualizado '+a.usageUpdated:''].filter(Boolean).join(' · '):'Pendiente de actualizar por su agente';
   return `<span class="usage"><span class="usage-top"><b>${esc(plan)}</b><span>${esc(right)}</span></span><span class="usage-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pct}" aria-label="${esc(plan)}: ${esc(right)}"><i class="${cls}" style="width:${pct}%"></i></span><span class="usage-sub">${esc(sub)}</span></span>`;
 }
 // --- Calendario de consumo: foto diaria del % semanal por cuenta ---
@@ -186,13 +200,31 @@ function dayData(date){
     for(const d of Object.keys(a.usageHistory||{}).sort())if(d<date&&dayPct(a,d)!==null){prev=dayPct(a,d);prevDate=d}
     let delta=null,reset=false;
     if(pct!==null&&prev!==null){if(pct>=prev)delta=pct-prev;else{delta=pct;reset=true}}
-    return {i,a,pct,prev,prevDate,delta,reset};
+    return {i,a,pct,prev,prevDate,delta,reset,tokensCycle:tokensForPercent(pct),deltaTokens:tokensForPercent(delta)};
   });
   const withPct=rows.filter(r=>r.pct!==null),withDelta=rows.filter(r=>r.delta!==null);
   return {rows,
     snap:withPct.length?withPct.reduce((s,r)=>s+r.pct,0):null,snapCount:withPct.length,
+    snapTokens:withPct.length?withPct.reduce((s,r)=>s+r.tokensCycle,0):null,
     delta:withDelta.length?withDelta.reduce((s,r)=>s+r.delta,0):null,deltaCount:withDelta.length,
+    deltaTokens:withDelta.length?withDelta.reduce((s,r)=>s+r.deltaTokens,0):null,
     anyReset:rows.some(r=>r.reset)};
+}
+function monthData(y,m){
+  const days=new Date(y,m+1,0).getDate();
+  const perAccount=state.accounts.map((a,i)=>({i,a,delta:0,tokens:0,days:0,reset:false,base:false}));
+  let totalDelta=0,totalTokens=0,daysWithData=0,anyReset=false,incomplete=false;
+  for(let d=1;d<=days;d++){
+    const data=dayData(isoOf(new Date(y,m,d)));
+    if(data.snap!==null)daysWithData++;
+    data.rows.forEach(r=>{
+      const rec=perAccount[r.i];
+      if(r.pct!==null&&r.delta===null){rec.base=true;incomplete=true}
+      if(r.delta!==null){rec.delta+=r.delta;rec.tokens+=r.deltaTokens;rec.days++;totalDelta+=r.delta;totalTokens+=r.deltaTokens}
+      if(r.reset){rec.reset=true;anyReset=true;incomplete=true}
+    });
+  }
+  return {perAccount,totalDelta,totalTokens,daysWithData,anyReset,incomplete};
 }
 function renderCalendar(){
   const y=calCursor.getFullYear(),m=calCursor.getMonth();
@@ -203,29 +235,31 @@ function renderCalendar(){
   for(let k=0;k<lead;k++)cells+='<div class="cal-day empty"></div>';
   for(let d=1;d<=days;d++){
     const date=isoOf(new Date(y,m,d)),data=dayData(date);
-    const main=data.delta!==null?(data.anyReset?'≥':'')+data.delta+'%':(data.snap!==null?data.snap+'%':'');
-    const sub=data.snap!==null&&data.delta!==null?'acum. '+data.snap+'%':(data.snap!==null?'acum.':'');
+    const main=data.delta!==null?(data.anyReset?'≥':'')+fmtTokens(data.deltaTokens):(data.snap!==null?fmtTokens(data.snapTokens):'');
+    const sub=data.snap!==null&&data.delta!==null?'+'+data.delta+'% · acum. '+data.snap+'%':(data.snap!==null?'acum. '+data.snap+'%':'');
     const heat=data.delta!==null?Math.min(.55,data.delta/400):0;
     cells+='<button class="cal-day'+(date===todayIso()?' today':'')+(date===calSel?' sel':'')+'" data-date="'+date+'" '+(heat&&date!==calSel?'style="background:rgba(29,111,224,'+heat.toFixed(2)+')"':'')+'><span class="d">'+d+'</span>'+(main?'<span class="v">'+main+'</span><span class="s">'+sub+'</span>':'')+'</button>';
   }
-  $('calendar').innerHTML='<div class="cal-head"><button class="cal-nav" id="calPrev" aria-label="Mes anterior">‹</button><b>'+esc(monthName)+'</b><button class="cal-nav" id="calNext" aria-label="Mes siguiente">›</button></div><div class="cal-grid">'+cells+'</div>';
+  const month=monthData(y,m);
+  const monthSummary=month.daysWithData?'<div class="cal-month"><b>Total de '+esc(monthName.toLowerCase())+': '+(month.incomplete?'≥ ':'')+fmtTokens(month.totalTokens)+' tokens est.</b> ('+(month.incomplete?'≥ ':'')+month.totalDelta+'% sumando incrementos)<span>'+month.perAccount.map(r=>'Cuenta '+(r.i+1)+': '+(r.reset?'≥ ':'')+fmtTokens(r.tokens)).join(' · ')+'</span><span>Estimación con 100 M/semana por cuenta. El total mensual suma los incrementos diarios, no las fotos acumuladas; si hubo restablecimiento o falta la foto base, es un mínimo.</span></div>':'<div class="cal-month"><b>Total de '+esc(monthName.toLowerCase())+': sin datos</b><span>Cuando las cuentas registren su foto diaria, aquí saldrá el gasto estimado del mes en tokens.</span></div>';
+  $('calendar').innerHTML='<div class="cal-head"><button class="cal-nav" id="calPrev" aria-label="Mes anterior">‹</button><b>'+esc(monthName)+'</b><button class="cal-nav" id="calNext" aria-label="Mes siguiente">›</button></div>'+monthSummary+'<div class="cal-grid">'+cells+'</div>';
   $('calPrev').onclick=()=>{calCursor.setMonth(calCursor.getMonth()-1);renderCalendar()};
   $('calNext').onclick=()=>{calCursor.setMonth(calCursor.getMonth()+1);renderCalendar()};
   document.querySelectorAll('.cal-day[data-date]').forEach(b=>b.onclick=()=>{calSel=b.dataset.date;renderCalendar()});
   const data=dayData(calSel);
   const fecha=new Date(calSel+'T12:00:00').toLocaleDateString('es-ES',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
-  const rowsHtml=data.rows.map(r=>'<div class="cal-row"><span class="cal-who"><b>'+esc(acctTitle(r.a,r.i))+'</b><span class="mail" title="'+esc(r.a.email||'')+'">'+esc(r.a.email||'')+'</span></span><span class="pct"><input type="number" min="0" max="100" step="1" data-cal-acct="'+r.i+'" value="'+(r.pct===null?'':r.pct)+'" placeholder="—" aria-label="Porcentaje semanal de '+esc(acctTitle(r.a,r.i))+'">%</span><span class="cal-gasto'+(r.delta===null?' base':'')+'">'+(r.delta===null?(r.pct===null?'sin dato':'base'):(r.reset?'≥ +'+r.delta+'%':'+'+r.delta+'%'))+'</span></div>').join('');
+  const rowsHtml=data.rows.map(r=>'<div class="cal-row"><span class="cal-who"><b>'+esc(acctTitle(r.a,r.i))+'</b><span class="mail" title="'+esc(r.a.email||'')+'">'+esc(r.a.email||'')+'</span></span><span class="pct"><input type="number" min="0" max="100" step="1" data-cal-acct="'+r.i+'" value="'+(r.pct===null?'':r.pct)+'" placeholder="—" aria-label="Porcentaje semanal de '+esc(acctTitle(r.a,r.i))+'">%</span><span class="cal-gasto'+(r.delta===null?' base':'')+'">'+(r.delta===null?(r.pct===null?'sin dato':'base'):(r.reset?'≥ +'+r.delta+'%':'+'+r.delta+'%')+'<span class="cal-tok">'+(r.reset?'≥ ':'')+fmtTokens(r.deltaTokens)+' tok.</span>')+'</span></div>').join('');
   $('calDetail').innerHTML='<div class="cal-summary"><b>'+esc(fecha.charAt(0).toUpperCase()+fecha.slice(1))+'</b><br>'+
-    (data.delta!==null?'Gastado desde el chequeo anterior, las cinco sumadas: <b>'+(data.anyReset?'≥ ':'')+data.delta+'%</b>'+(data.deltaCount<5?' ('+data.deltaCount+'/5 cuentas)':'')+'<br>':'')+
-    (data.snap!==null?'Acumulado semanal sumado: <b>'+data.snap+'%</b> de 500%'+(data.snapCount<5?' ('+data.snapCount+'/5 cuentas)':''):'Sin datos este día.')+'</div>'+
+    (data.delta!==null?'Gastado desde el chequeo anterior, las cinco sumadas: <b>'+(data.anyReset?'≥ ':'')+fmtTokens(data.deltaTokens)+' tokens est.</b> ('+(data.anyReset?'≥ ':'')+data.delta+'%)'+(data.deltaCount<5?' ('+data.deltaCount+'/5 cuentas)':'')+'<br>':'')+
+    (data.snap!==null?'Acumulado semanal sumado: <b>'+fmtTokens(data.snapTokens)+' tokens est.</b> ('+data.snap+'% de 500%)'+(data.snapCount<5?' ('+data.snapCount+'/5 cuentas)':''):'Sin datos este día.')+'</div>'+
     '<div class="cal-rows"><div class="cal-row head"><span>Cuenta</span><span>% sem.</span><span>Gasto</span></div>'+rowsHtml+'</div>'+
     '<button class="btn ghost cal-save" id="calSave">Guardar día</button>';
   $('calSave').onclick=()=>{
     document.querySelectorAll('[data-cal-acct]').forEach(inp=>{
       const a=state.accounts[+inp.dataset.calAcct];
-      a.usageHistory=a.usageHistory||{};
-      if(inp.value==='')delete a.usageHistory[calSel];
-      else{a.usageHistory[calSel]=Math.max(0,Math.min(100,+inp.value));if(calSel===todayIso())a.usagePercent=a.usageHistory[calSel]}
+      a.usageHistory=a.usageHistory||{};a.usageTokensHistory=a.usageTokensHistory||{};
+      if(inp.value===''){delete a.usageHistory[calSel];delete a.usageTokensHistory[calSel]}
+      else{a.usageHistory[calSel]=Math.max(0,Math.min(100,+inp.value));a.usageTokensHistory[calSel]=tokensForPercent(a.usageHistory[calSel]);if(calSel===todayIso()){a.usagePercent=a.usageHistory[calSel];a.usageTokensCycle=a.usageTokensHistory[calSel]}}
     });
     save();render();
   };
@@ -272,7 +306,7 @@ function render(){
   <div><label>Procesador</label><input id="f_cpu" value="${esc(a.cpu)}" placeholder="1,5 vCPU compartidas"></div></div>
   <label>Notas</label><textarea id="f_notes" rows="3">${esc(a.notes)}</textarea>
   <p><button class="btn" id="saveBtn">Guardar ficha</button></p>`;
-  $('saveBtn').onclick=()=>{Object.assign(a,{email:$('f_email').value.trim(),tag:$('f_tag').value.trim(),icon:$('f_icon').value.trim(),usagePercent:$('f_usagePercent').value===''?null:Math.max(0,Math.min(100,+$('f_usagePercent').value)),usagePlan:$('f_usagePlan').value.trim(),usageReset:$('f_usageReset').value.trim(),usageUpdated:$('f_usageUpdated').value.trim(),diskUsed:$('f_diskUsed').value,diskTotal:+$('f_diskTotal').value||150,ram:$('f_ram').value.trim(),cpu:$('f_cpu').value.trim(),notes:$('f_notes').value});save();render();bot('Ficha guardada.')};
+  $('saveBtn').onclick=()=>{Object.assign(a,{email:$('f_email').value.trim(),tag:$('f_tag').value.trim(),icon:$('f_icon').value.trim(),usagePercent:$('f_usagePercent').value===''?null:Math.max(0,Math.min(100,+$('f_usagePercent').value)),usagePlan:$('f_usagePlan').value.trim(),usageReset:$('f_usageReset').value.trim(),usageUpdated:$('f_usageUpdated').value.trim(),usageTokensCycle:tokensForPercent($('f_usagePercent').value===''?null:Math.max(0,Math.min(100,+$('f_usagePercent').value))),diskUsed:$('f_diskUsed').value,diskTotal:+$('f_diskTotal').value||150,ram:$('f_ram').value.trim(),cpu:$('f_cpu').value.trim(),notes:$('f_notes').value});save();render();bot('Ficha guardada.')};
   $('svcAdd').onclick=()=>{const n=$('svcName').value.trim();if(!n)return;a.services.push({name:n,version:$('svcVer').value.trim()});save();render()};
   document.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{a.services.splice(+b.dataset.del,1);save();render()});
 }
@@ -282,9 +316,9 @@ function applyActions(actions){
   for(const ac of actions||[]){
     const i=(typeof ac.account==='number'&&ac.account>=0&&ac.account<5)?ac.account:sel;
     const a=state.accounts[i];
-    if(ac.type==='set'&&['email','tag','icon','usagePercent','usagePlan','usageReset','usageUpdated','diskUsed','diskTotal','ram','cpu','notes'].includes(ac.field))a[ac.field]=ac.value;
+    if(ac.type==='set'&&['email','tag','icon','usagePercent','usagePlan','usageReset','usageUpdated','diskUsed','diskTotal','ram','cpu','notes'].includes(ac.field)){a[ac.field]=ac.value;if(ac.field==='usagePercent')a.usageTokensCycle=tokensForPercent(ac.value)}
     if(ac.type==='add_service'&&ac.name&&!a.services.some(s=>s.name.toLowerCase()===String(ac.name).toLowerCase()))a.services.push({name:String(ac.name),version:ac.version?String(ac.version):''});
-    if(ac.type==='set_usage'&&/^\d{4}-\d{2}-\d{2}$/.test(ac.date||'')&&isFinite(+ac.value)){a.usageHistory=a.usageHistory||{};a.usageHistory[ac.date]=Math.max(0,Math.min(100,+ac.value));if(ac.date===todayIso())a.usagePercent=a.usageHistory[ac.date]}
+    if(ac.type==='set_usage'&&/^\d{4}-\d{2}-\d{2}$/.test(ac.date||'')&&isFinite(+ac.value)){a.usageHistory=a.usageHistory||{};a.usageTokensHistory=a.usageTokensHistory||{};a.usageHistory[ac.date]=Math.max(0,Math.min(100,+ac.value));a.usageTokensHistory[ac.date]=tokensForPercent(a.usageHistory[ac.date]);if(ac.date===todayIso()){a.usagePercent=a.usageHistory[ac.date];a.usageTokensCycle=a.usageTokensHistory[ac.date]}}
     if(ac.type==='remove_service')a.services=a.services.filter(s=>s.name.toLowerCase()!==String(ac.name||'').toLowerCase());
     if(ac.type==='select'&&i>=0)sel=i;
   }
