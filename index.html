@@ -290,7 +290,7 @@ function renderDash(){
   const cap=rows.length*100, avail=rows.reduce((s,r)=>s+(100-r.p),0), used=rows.reduce((s,r)=>s+r.p,0);
   const pctFree=cap?Math.round(100*avail/cap):0;
   const upd=rows.map(r=>r.a.usageUpdated).filter(Boolean).sort().pop()||'';
-  const sorted=[...rows].sort((x,y)=>(100-y.p)-(100-x.p));
+  const sorted=[...rows].sort((x,y)=>x.i-y.i); // orden de cuenta 1..N
   $('dash').innerHTML='<h2>Tokens disponibles para hoy</h2>'+
    '<div class="dash-top"><div class="dash-big">'+avail+' <small>millones</small></div>'+
    '<div class="dash-sub">de '+cap+' M semanales entre las '+rows.length+' cuentas ('+pctFree+'% libre)<br>Consumidos en el ciclo: '+used+' M'+(upd?' · chequeo '+esc(upd):'')+'</div></div>'+
