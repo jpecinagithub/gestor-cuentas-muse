@@ -45,8 +45,8 @@ a.btn{display:inline-block;background:var(--deep);color:#fff;text-decoration:non
 .dash-big{font-size:56px;font-weight:800;line-height:1}
 .dash-big small{font-size:20px;font-weight:700}
 .dash-sub{font-size:14px;opacity:.92;padding-bottom:6px}
-.dash-bar{height:16px;background:rgba(255,255,255,.28);border-radius:99px;overflow:hidden;margin:14px 0 6px}
-.dash-bar i{display:block;height:100%;background:#3ddc84;border-radius:99px;transition:width .4s}
+.dash-bar{display:flex;height:16px;background:rgba(255,255,255,.28);border-radius:99px;overflow:hidden;margin:14px 0 6px}
+.dash-bar i{display:block;height:100%;transition:width .4s}.dash-bar i.free{background:#3ddc84}.dash-bar i.used{background:#ff6b6b}.dash-scale .lg-free::before,.dash-scale .lg-used::before{content:'';display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:5px}.dash-scale .lg-free::before{background:#3ddc84}.dash-scale .lg-used::before{background:#ff6b6b}
 .dash-scale{display:flex;justify-content:space-between;font-size:12px;opacity:.85}
 .dash-rows{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:14px}
 .dash-acct{background:rgba(255,255,255,.14);border-radius:12px;padding:10px 12px;cursor:pointer;border:1px solid transparent;font:inherit;color:#fff;text-align:left}
@@ -294,8 +294,8 @@ function renderDash(){
   $('dash').innerHTML='<h2>Tokens disponibles para hoy</h2>'+
    '<div class="dash-top"><div class="dash-big">'+avail+' <small>millones</small></div>'+
    '<div class="dash-sub">de '+cap+' M semanales entre las '+rows.length+' cuentas ('+pctFree+'% libre)<br>Consumidos en el ciclo: '+used+' M'+(upd?' · chequeo '+esc(upd):'')+'</div></div>'+
-   '<div class="dash-bar"><i style="width:'+pctFree+'%"></i></div>'+
-   '<div class="dash-scale"><span>0</span><span>disponible '+avail+' M</span><span>'+cap+' M</span></div>'+
+   '<div class="dash-bar"><i class="free" style="width:'+pctFree+'%"></i><i class="used" style="width:'+(100-pctFree)+'%"></i></div>'+
+   '<div class="dash-scale"><span>0</span><span class="lg-free">disponible '+avail+' M</span><span class="lg-used">consumido '+used+' M</span><span>'+cap+' M</span></div>'+
    '<div class="dash-rows">'+sorted.map(r=>{const d=100-r.p;return '<button class="dash-acct'+(d<=10?' crit':d<=30?' low':'')+'" data-dash="'+r.i+'" title="'+esc(r.a.email||'')+'"><b>'+esc(acctTitle(r.a,r.i))+'</b><span class="n">'+d+' <small>M libres</small></span><span class="r">'+r.p+'% usado'+(r.a.usageReset?' · se restablece '+esc(r.a.usageReset):'')+'</span><span class="bar"><i style="width:'+d+'%"></i></span></button>'}).join('')+'</div>'+
    '<p class="hint" style="color:#dbeaff;margin:12px 0 0">Estimación con el parámetro de Jon: plan gratuito = 100 millones de tokens por semana y cuenta, así que 1% = 1 millón. Cada cuenta se restablece en su propio día; pulsa una tarjeta para abrir su ficha.</p>';
   document.querySelectorAll('[data-dash]').forEach(b=>b.onclick=()=>{sel=+b.dataset.dash;save();render()});
